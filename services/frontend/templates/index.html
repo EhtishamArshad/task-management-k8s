@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Management System</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px),
+                radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            background-position: 0 0, 25px 25px;
+            animation: moveBackground 20s linear infinite;
+            z-index: 0;
+        }
+
+        @keyframes moveBackground {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 10px;
+            font-size: 3em;
+            font-weight: 700;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: rgba(255,255,255,0.95);
+            margin-bottom: 40px;
+            font-size: 1.2em;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 968px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 70px rgba(0,0,0,0.4);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 25px;
+            font-size: 1.8em;
+            font-weight: 600;
+            border-bottom: none;
+            padding-bottom: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card h2::before {
+            content: '';
+            width: 4px;
+            height: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 2px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e8eaf6;
+            border-radius: 10px;
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            transform: translateY(-1px);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s ease;
+            width: 100%;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        button:hover::before {
+            left: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.5);
+        }
+
+        button:active {
+            transform: translateY(-1px);
+        }
+
+        .list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .item {
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            border-left: 4px solid transparent;
+            border-image: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-image-slice: 1;
+            padding: 18px;
+            margin-bottom: 12px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .item:hover {
+            transform: translateX(8px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+            background: white;
+        }
+
+        .item h3 {
+            color: #2d3748;
+            margin-bottom: 8px;
+            font-size: 1.15em;
+            font-weight: 600;
+        }
+
+        .item p {
+            color: #718096;
+            margin: 6px 0;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 700;
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .badge-pending {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            color: #d63031;
+        }
+
+        .badge-in-progress {
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+            color: white;
+        }
+
+        .badge-completed {
+            background: linear-gradient(135deg, #55efc4 0%, #00b894 100%);
+            color: white;
+        }
+
+        .item-actions {
+            margin-top: 10px;
+        }
+
+        .item-actions button {
+            width: auto;
+            padding: 8px 16px;
+            font-size: 13px;
+            margin-right: 8px;
+            margin-top: 8px;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .delete-btn {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+        }
+
+        .delete-btn:hover {
+            box-shadow: 0 4px 15px rgba(214, 48, 49, 0.5);
+        }
+
+        .update-btn {
+            background: linear-gradient(135deg, #fdcb6e 0%, #f39c12 100%);
+            color: #333;
+        }
+
+        .update-btn:hover {
+            box-shadow: 0 4px 15px rgba(253, 203, 110, 0.5);
+        }
+
+        .message {
+            padding: 14px 18px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            font-weight: 500;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .success {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+
+        .error {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+
+        .empty {
+            text-align: center;
+            color: #999;
+            padding: 40px;
+            font-style: italic;
+        }
+
+        .refresh-btn {
+            background: linear-gradient(135deg, #00b894 0%, #00d2a0 100%);
+            margin-top: 15px;
+        }
+
+        .refresh-btn:hover {
+            box-shadow: 0 6px 20px rgba(0, 184, 148, 0.5);
+        }
+
+        .footer {
+            text-align: center;
+            color: rgba(255,255,255,0.9);
+            margin-top: 40px;
+            padding: 25px;
+            font-size: 0.95em;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+
+        .list {
+            scrollbar-width: thin;
+            scrollbar-color: #667eea transparent;
+        }
+
+        .list::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .list::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .list::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+        }
+
+        .list::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2d3748;
+            font-weight: 500;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 Task Management System</h1>
+        <p class="subtitle">Microservices Architecture with Kubernetes</p>
+
+        <div class="grid">
+            <!-- User Management -->
+            <div class="card">
+                <h2>👤 User Management</h2>
+                <div id="userMessage"></div>
+                
+                <form id="createUserForm">
+                    <div class="form-group">
+                        <label for="userName">Name</label>
+                        <input type="text" id="userName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="userEmail">Email</label>
+                        <input type="email" id="userEmail" required>
+                    </div>
+                    <button type="submit">Create User</button>
+                </form>
+
+                <button class="refresh-btn" onclick="loadUsers()">🔄 Refresh Users</button>
+
+                <h3 style="margin-top: 20px; color: #333;">Users List</h3>
+                <div id="usersList" class="list"></div>
+            </div>
+
+            <!-- Task Management -->
+            <div class="card">
+                <h2>✅ Task Management</h2>
+                <div id="taskMessage"></div>
+                
+                <form id="createTaskForm">
+                    <div class="form-group">
+                        <label for="taskTitle">Title</label>
+                        <input type="text" id="taskTitle" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskDescription">Description</label>
+                        <textarea id="taskDescription"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskUser">Assign to User</label>
+                        <select id="taskUser" required>
+                            <option value="">Select User</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskStatus">Status</label>
+                        <select id="taskStatus">
+                            <option value="pending">Pending</option>
+                            <option value="in-progress">In Progress</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    </div>
+                    <button type="submit">Create Task</button>
+                </form>
+
+                <button class="refresh-btn" onclick="loadTasks()">🔄 Refresh Tasks</button>
+
+                <h3 style="margin-top: 20px; color: #333;">Tasks List</h3>
+                <div id="tasksList" class="list"></div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Cloud Computing Assignment - Microservices with Kubernetes</p>
+            <p>Services: User Service (8001) | Task Service (8002) | Frontend (3000)</p>
+        </div>
+    </div>
+
+    <script>
+        // API Configuration
+        const USER_API = 'http://localhost:8001/api/users';
+        const TASK_API = 'http://localhost:8002/api/tasks';
+
+        // Load initial data
+        document.addEventListener('DOMContentLoaded', () => {
+            loadUsers();
+            loadTasks();
+        });
+
+        // Show message
+        function showMessage(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `<div class="message ${type}">${message}</div>`;
+            setTimeout(() => {
+                element.innerHTML = '';
+            }, 5000);
+        }
+
+        // Create User
+        document.getElementById('createUserForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('userName').value;
+            const email = document.getElementById('userEmail').value;
+
+            try {
+                const response = await fetch(USER_API, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showMessage('userMessage', `User "${name}" created successfully!`, 'success');
+                    document.getElementById('createUserForm').reset();
+                    loadUsers();
+                } else {
+                    showMessage('userMessage', data.error || 'Failed to create user', 'error');
+                }
+            } catch (error) {
+                showMessage('userMessage', 'Error: ' + error.message, 'error');
+            }
+        });
+
+        // Load Users
+        async function loadUsers() {
+            try {
+                const response = await fetch(USER_API);
+                const data = await response.json();
+
+                const usersList = document.getElementById('usersList');
+                const taskUserSelect = document.getElementById('taskUser');
+
+                if (data.users && data.users.length > 0) {
+                    usersList.innerHTML = data.users.map(user => `
+                        <div class="item">
+                            <h3>${user.name}</h3>
+                            <p>📧 ${user.email}</p>
+                            <p style="font-size: 0.8em; color: #999;">ID: ${user.id}</p>
+                            <div class="item-actions">
+                                <button class="delete-btn" onclick="deleteUser(${user.id}, '${user.name}')">Delete</button>
+                            </div>
+                        </div>
+                    `).join('');
+
+                    // Update task user dropdown
+                    taskUserSelect.innerHTML = '<option value="">Select User</option>' +
+                        data.users.map(user => `<option value="${user.id}">${user.name}</option>`).join('');
+                } else {
+                    usersList.innerHTML = '<div class="empty">No users yet. Create one above!</div>';
+                    taskUserSelect.innerHTML = '<option value="">No users available</option>';
+                }
+            } catch (error) {
+                document.getElementById('usersList').innerHTML = `<div class="error">Error loading users: ${error.message}</div>`;
+            }
+        }
+
+        // Delete User
+        async function deleteUser(id, name) {
+            if (!confirm(`Delete user "${name}"?`)) return;
+
+            try {
+                const response = await fetch(`${USER_API}/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    showMessage('userMessage', `User "${name}" deleted successfully!`, 'success');
+                    loadUsers();
+                    loadTasks(); // Refresh tasks as well
+                } else {
+                    const data = await response.json();
+                    showMessage('userMessage', data.error || 'Failed to delete user', 'error');
+                }
+            } catch (error) {
+                showMessage('userMessage', 'Error: ' + error.message, 'error');
+            }
+        }
+
+        // Create Task
+        document.getElementById('createTaskForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const title = document.getElementById('taskTitle').value;
+            const description = document.getElementById('taskDescription').value;
+            const user_id = parseInt(document.getElementById('taskUser').value);
+            const status = document.getElementById('taskStatus').value;
+
+            if (!user_id) {
+                showMessage('taskMessage', 'Please select a user', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(TASK_API, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, description, user_id, status })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showMessage('taskMessage', `Task "${title}" created successfully!`, 'success');
+                    document.getElementById('createTaskForm').reset();
+                    loadTasks();
+                } else {
+                    showMessage('taskMessage', data.error || 'Failed to create task', 'error');
+                }
+            } catch (error) {
+                showMessage('taskMessage', 'Error: ' + error.message, 'error');
+            }
+        });
+
+        // Load Tasks
+        async function loadTasks() {
+            try {
+                const response = await fetch(TASK_API);
+                const data = await response.json();
+
+                const tasksList = document.getElementById('tasksList');
+
+                if (data.tasks && data.tasks.length > 0) {
+                    tasksList.innerHTML = data.tasks.map(task => `
+                        <div class="item">
+                            <h3>${task.title}</h3>
+                            <p>${task.description || 'No description'}</p>
+                            <p style="font-size: 0.85em;">👤 User ID: ${task.user_id}</p>
+                            <span class="badge badge-${task.status}">${task.status.toUpperCase().replace('-', ' ')}</span>
+                            <div class="item-actions">
+                                <button class="update-btn" onclick="updateTaskStatus(${task.id}, '${task.title}')">Update Status</button>
+                                <button class="delete-btn" onclick="deleteTask(${task.id}, '${task.title}')">Delete</button>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    tasksList.innerHTML = '<div class="empty">No tasks yet. Create one above!</div>';
+                }
+            } catch (error) {
+                document.getElementById('tasksList').innerHTML = `<div class="error">Error loading tasks: ${error.message}</div>`;
+            }
+        }
+
+        // Update Task Status
+        async function updateTaskStatus(id, title) {
+            const newStatus = prompt('Enter new status (pending, in-progress, or completed):');
+            
+            if (!newStatus) return;
+            
+            const validStatuses = ['pending', 'in-progress', 'completed'];
+            if (!validStatuses.includes(newStatus.toLowerCase())) {
+                showMessage('taskMessage', 'Invalid status. Use: pending, in-progress, or completed', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${TASK_API}/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: newStatus.toLowerCase() })
+                });
+
+                if (response.ok) {
+                    showMessage('taskMessage', `Task "${title}" updated successfully!`, 'success');
+                    loadTasks();
+                } else {
+                    const data = await response.json();
+                    showMessage('taskMessage', data.error || 'Failed to update task', 'error');
+                }
+            } catch (error) {
+                showMessage('taskMessage', 'Error: ' + error.message, 'error');
+            }
+        }
+
+        // Delete Task
+        async function deleteTask(id, title) {
+            if (!confirm(`Delete task "${title}"?`)) return;
+
+            try {
+                const response = await fetch(`${TASK_API}/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    showMessage('taskMessage', `Task "${title}" deleted successfully!`, 'success');
+                    loadTasks();
+                } else {
+                    const data = await response.json();
+                    showMessage('taskMessage', data.error || 'Failed to delete task', 'error');
+                }
+            } catch (error) {
+                showMessage('taskMessage', 'Error: ' + error.message, 'error');
+            }
+        }
+    </script>
+</body>
+</html>

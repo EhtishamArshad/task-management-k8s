@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: task-service-config
+data:
+  DATABASE_URL: "postgresql://postgres:postgres@postgres-service:5432/taskdb"
+  USER_SERVICE_URL: "http://user-service:8001"
